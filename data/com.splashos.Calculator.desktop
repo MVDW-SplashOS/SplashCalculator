@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=Calculate, convert units and work in hexadecimal
+Exec=splash-calculator
+Icon=com.splashos.Calculator
+Terminal=false
+Categories=GTK;Utility;Calculator;
+Keywords=calculation;arithmetic;scientific;programmer;convert;units;hex;
+StartupNotify=true
