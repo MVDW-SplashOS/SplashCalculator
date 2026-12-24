@@ -71,7 +71,7 @@ const PROGRAMMING: &[&[KeyDef]] = &[
 
 pub fn startup(app: &adw::Application) {
     ui::style(include_str!("style.css"));
-    ui::about(app, APP_ID, "Calculator");
+    ui::about!(app, APP_ID, "Calculator");
     let a = app.clone();
     ui::action(app, app, "app", "new-window", &["<Control>n"], move || Window::new(&a).window.present());
     let a = app.clone();

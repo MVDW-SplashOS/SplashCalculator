@@ -24,6 +24,7 @@ harness = false
 gtk = { package = "gtk4", version = "0.9", features = ["v4_12"] }
 adw = { package = "libadwaita", version = "0.7", features = ["v1_5"] }
 astro-float = { version = "0.9", default-features = false, features = ["std"] }
+splash-ui = { git = "https://github.com/MVDW-SplashOS/SplashKit" }
 
 [profile.release]
 lto = true
