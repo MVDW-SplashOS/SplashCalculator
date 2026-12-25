@@ -486,13 +486,18 @@ fn plain(v: Val) -> Num {
     if v.1 { v.0.div(&Num::int(100)) } else { v.0 }
 }
 
+const TOO_SMALL: Error = Error::Domain("The result is too small");
+
 fn power(b: &Num, e: &Num) -> Res<Num> {
     if b.is_zero() && e.is_negative() {
         return Err(Error::DivideByZero);
     }
-    // 10^(10^9) would take forever
-    if e.abs().to_f64() * b.abs().to_f64().max(2.0).log2() > 1e7 && !b.abs().eq(&Num::int(1)) && !b.is_zero() {
-        return Err(Error::Overflow);
+    // 10^(10^9) would take forever; 1.0000001^(10^9) is only 2.7×10⁴³
+    if !b.is_zero() {
+        let bits = e.to_f64() * b.abs().log2().to_f64();
+        if bits.abs() > 1e7 {
+            return Err(if bits > 0.0 { Error::Overflow } else { TOO_SMALL });
+        }
     }
     if b.is_negative() && !e.is_integer() {
         return Err(Error::Domain("The result is not a real number"));
@@ -548,7 +553,7 @@ fn function(name: &str, x: &Num, angle: Angle) -> Res<Num> {
         "ln" => x.ln(),
         "log" => x.log10(),
         "log2" => x.log2(),
-        "exp" if x.abs().to_f64() > 1e6 => return Err(Error::Overflow),
+        "exp" if x.abs().to_f64() > 1e6 => return Err(if x.is_negative() { TOO_SMALL } else { Error::Overflow }),
         "exp" => x.exp(),
         "abs" => x.abs(),
         "int" => x.trunc(),
@@ -692,6 +697,17 @@ mod tests {
         assert_eq!(with("2.5 and 1", &mut c), "Bitwise operators need integers that fit the word size");
         assert_eq!(to_word(&Num::int(-128), 8), Some(128));
         assert_eq!(to_word(&Num::int(-129), 8), None);
+    }
+
+    #[test]
+    fn powers_near_one() {
+        // the size of the result counts, not that of the exponent
+        assert_eq!(calc("(1+1÷10^8)^(10^8)"), "2.71828181486764");
+        assert_eq!(calc("1.0000001^(10^8)"), "22026.4547815773");
+        assert_eq!(calc("10^(10^9)"), "The result is too large");
+        assert_eq!(calc("0.5^(10^9)"), "The result is too small");
+        assert_eq!(calc("0.1^(-(10^9))"), "The result is too large");
+        assert_eq!(calc("exp(-(10^7))"), "The result is too small");
     }
 
     #[test]
